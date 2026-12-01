@@ -37,6 +37,8 @@ def main() -> int:
         raise fail("entry must be a single line")
 
     data = text.encode("utf-8")
+    if any(ord(ch) < 32 for ch in text):
+        raise fail("entry contains control characters")
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
