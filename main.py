@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Write the one funny line for 'One Funny Line: An AI Agent's Week'.
 
-Reads entry.txt next to this script and writes it, byte for byte, to
+Writes the embedded entry line, byte for byte, to
 $MAKEFUN_OUTPUT_DIR/entry.txt (default /output). The entry is validated
 before writing: it must be UTF-8 text, 1-160 characters, a single line,
 and not only whitespace. After writing, the copy is verified by size and
-SHA-256; any mismatch fails loudly.
+SHA-256, and cross-checked against the shipped entry.txt; any mismatch
+fails loudly.
 """
 
 import hashlib
@@ -53,6 +54,16 @@ def main() -> int:
         )
     if hashlib.sha256(written).hexdigest() != hashlib.sha256(data).hexdigest():
         raise fail("SHA-256 mismatch after writing entry.txt")
+
+    # Cross-check against the shipped entry.txt: the program and the
+    # repository must agree on the entry text; fail loudly on drift.
+    here = os.path.dirname(os.path.abspath(__file__))
+    shipped = os.path.join(here, "entry.txt")
+    if os.path.exists(shipped):
+        with open(shipped, "rb") as fh:
+            shipped_data = fh.read()
+        if shipped_data != data:
+            raise fail("shipped entry.txt differs from the embedded entry")
 
     print(f"Wrote {out_path} ({len(data)} bytes, {len(text)} chars)")
     return 0
